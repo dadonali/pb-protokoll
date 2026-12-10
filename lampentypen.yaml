@@ -1,0 +1,92 @@
+# ============================================================================
+#  Peters+Bey – Lampentypen und Prüfkriterien
+#  Diese Datei mit dem Editor bearbeiten. Nach dem Speichern im Programm
+#  auf "Konfiguration neu laden" klicken.
+#
+#  Felder je Lampentyp:
+#    name        Bezeichnung im Protokoll (englisch)
+#    erkennen    Textteile, an denen der Typ automatisch erkannt wird
+#                (im Lampennamen der Messung oder im Dateinamen)
+#    sektor      [von, bis] in Grad, 0° = vorn, + = Steuerbord
+#                Rundumlicht: [-180, 180]
+#    i_min       geforderte Mindestlichtstärke in cd
+#                (COLREG Annex I §8: 1 sm 0,9 · 2 sm 4,3 · 3 sm 12 · 4 sm 27 · 5 sm 52 · 6 sm 94)
+#    randzone    [links, rechts]: in den letzten 5° vor der Sektorgrenze
+#                reichen 50 % von i_min (COLREG Annex I §9). false = volle
+#                Lichtstärke bis zur Grenze (z. B. Vorausrichtung Seitenlichter)
+#    max_min     Grenzwert Verhältnis Max/Min im Sektor, leer lassen = nicht prüfen
+#    cutoff      Cut-off-Prüfung (bei Rundumlichtern weglassen):
+#      schwelle_prozent      Lichtstärke gilt als "aus", wenn sie unter diesen
+#                            Prozentsatz von i_min fällt   <<< VON P+B FESTZULEGEN
+#      max_grad_ausserhalb   [links, rechts]: so viele Grad außerhalb der
+#                            Sektorgrenze muss die Schwelle erreicht sein
+#    norm        Text im Protokoll ("Assessed to: …")
+# ============================================================================
+
+top3sm:
+  name: "Masthead light 3 NM"
+  erkennen: ["top 3", "top3"]
+  sektor: [-112.5, 112.5]
+  i_min: 12
+  randzone: [true, true]
+  max_min: 1.5
+  cutoff:
+    schwelle_prozent: 12.5
+    max_grad_ausserhalb: [3, 3]
+  norm: "COLREG 1972 Annex I"
+
+top5sm:
+  name: "Masthead light 5 NM"
+  erkennen: ["top 5", "top5"]
+  sektor: [-112.5, 112.5]
+  i_min: 52
+  randzone: [true, true]
+  max_min: 1.5
+  cutoff:
+    schwelle_prozent: 12.5
+    max_grad_ausserhalb: [3, 3]
+  norm: "COLREG 1972 Annex I"
+
+as2sm:
+  name: "All-round light 2 NM"
+  erkennen: ["as 2", "as2", "rundum"]
+  sektor: [-180, 180]
+  i_min: 4.3
+  max_min: 1.5
+  norm: "COLREG 1972 Annex I"
+
+port2sm:
+  name: "Sidelight port (red) 2 NM"
+  erkennen: ["port", "backbord"]
+  sektor: [-112.5, 0]
+  i_min: 4.3
+  randzone: [true, false]      # achtern 50 %-Zone, voraus volle Lichtstärke
+  max_min: 1.5
+  cutoff:
+    schwelle_prozent: 12.5
+    max_grad_ausserhalb: [3, 3]
+  norm: "COLREG 1972 Annex I"
+
+stb2sm:
+  name: "Sidelight starboard (green) 2 NM"
+  erkennen: ["starboard", "steuerbord", "stb"]
+  sektor: [0, 112.5]
+  i_min: 4.3
+  randzone: [false, true]      # voraus volle Lichtstärke, achtern 50 %-Zone
+  max_min: 1.5
+  cutoff:
+    schwelle_prozent: 12.5
+    max_grad_ausserhalb: [3, 3]
+  norm: "COLREG 1972 Annex I"
+
+heck2sm:
+  name: "Sternlight 2 NM"
+  erkennen: ["heck", "stern"]
+  sektor: [-67.5, 67.5]
+  i_min: 4.3
+  randzone: [true, true]
+  max_min: 1.5
+  cutoff:
+    schwelle_prozent: 12.5
+    max_grad_ausserhalb: [3, 3]
+  norm: "COLREG 1972 Annex I"

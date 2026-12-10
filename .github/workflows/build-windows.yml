@@ -1,0 +1,47 @@
+name: Windows-EXE bauen
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Abhaengigkeiten installieren
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt pyinstaller
+
+      - name: Selbsttest (Messdatei-unabhaengig)
+        run: python -c "import core, editor, app; print('Import OK, Version', core.VERSION)"
+
+      - name: EXE bauen
+        run: pyinstaller --noconfirm --clean --windowed --name PB_Protokoll --add-data "assets;assets" app.py
+
+      - name: Konfigdateien und Anleitung dazulegen
+        shell: pwsh
+        run: |
+          Copy-Item lampentypen.yaml, einstellungen.yaml, LIESMICH.txt dist/PB_Protokoll/
+
+      - name: Start-Test der EXE
+        shell: pwsh
+        run: |
+          $p = Start-Process -FilePath dist/PB_Protokoll/PB_Protokoll.exe -PassThru
+          Start-Sleep -Seconds 15
+          if ($p.HasExited) { Write-Error "EXE hat sich sofort beendet (Exitcode $($p.ExitCode))"; exit 1 }
+          Stop-Process -Id $p.Id -Force
+          Write-Host "EXE laeuft."
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PB_Protokoll-Windows
+          path: dist/PB_Protokoll
+          retention-days: 30

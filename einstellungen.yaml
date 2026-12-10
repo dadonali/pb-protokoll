@@ -1,0 +1,37 @@
+# ============================================================================
+#  Peters+Bey Prüfprotokoll – allgemeine Einstellungen
+#  Diese Datei mit dem Editor bearbeiten. Pfade mit einfachen Anführungszeichen.
+# ============================================================================
+
+# Ordner, in dem LISUN die Messungen (.gmsax) speichert.
+# Das Programm zeigt die neuesten Dateien daraus in einer Liste an.
+messordner: 'C:\LISUN\Messungen'
+
+# Ablage der fertigen Protokolle (Unterordner "Messdaten" für die Kopie der Messdatei)
+ausgabe_ordner: 'C:\LISUN\Protokolle'
+
+# Protokoll-Nummer: {jahr} und fortlaufende {nr}, Zähler beginnt jedes Jahr neu
+protokoll_nr_format: 'LM-{jahr}-{nr:04d}'
+
+# Dateiname des PDFs: {nr} = Protokoll-Nr., {typ} = Lampentyp, {serial} = Serien-Nr.
+dateiname_format: '{nr} {typ} SN{serial}'
+
+# Kopie der Messdatei zum Protokoll ablegen (für die Rückverfolgbarkeit)
+messdatei_archivieren: true
+
+# Hersteller im Protokoll
+hersteller: 'Peters + Bey'
+
+# Text links in der Fußzeile
+fusszeile: 'Peters + Bey · Navigation Lights'
+
+# Prüfer zur Auswahl im Programm (weitere Namen einfach als neue Zeile mit "- " ergänzen)
+pruefer:
+  - 'T. Peters'
+
+# Vertikale Ebenen über ±5°: false = volle Mindestlichtstärke auch bei ±7,5°
+# (wie in euren LISUN-Vorlagen); true = 60 % nach COLREG Annex I §10
+vertikal_colreg_60_prozent: false
+
+# PDF nach dem Erzeugen automatisch öffnen
+pdf_oeffnen: true

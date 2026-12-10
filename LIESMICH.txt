@@ -1,0 +1,68 @@
+PETERS+BEY PRÜFPROTOKOLL-GENERATOR  v1.1
+=========================================
+
+Erzeugt aus LISUN-LSG-1950-Messungen (.gmsax) ein englisches Prüfprotokoll
+im Peters+Bey-Layout. Die LISUN-Software wird nicht verändert, die Messdatei
+wird nur gelesen.
+
+
+ABLAUF AN DER MESSANLAGE
+------------------------
+1. In LISUN mit der Vorlage "360° Standard" messen und über File -> Save als
+   .gmsax in den Messordner speichern. Danach LISUN schließen (sonst können
+   Werte noch in der -wal-Datei stecken; das Programm warnt dann).
+2. PB_Protokoll starten. Die Messung in der Liste doppelklicken oder über
+   "Öffnen …" wählen.
+3. Lampentyp prüfen (wird anhand von Dateiname/Lampenname vorgeschlagen).
+   Die Vorschau zeigt sofort BESTANDEN / NICHT BESTANDEN je Ebene.
+4. Bezeichnung, Serien-Nr., Prüfer, ggf. Bemerkung eintragen.
+5. "PDF-Protokoll erzeugen". Das PDF landet im Ablageordner, die Messdatei
+   wird als Kopie unter "Messdaten" mit der Protokoll-Nr. abgelegt.
+
+Es werden alle Ebenen ausgewertet, die in der Messdatei stecken
+(z. B. nur 0° oder 0°, ±5°, ±7,5°).
+
+
+ANPASSEN – Button "Lampentypen & Einstellungen …"
+-------------------------------------------------
+Reiter "Lampentypen":
+  Links den Typ wählen, rechts die Werte ändern, dann "Alles speichern".
+  - Lichtart wählen (Topplicht, Seitenlicht, Hecklicht, Rundumlicht …):
+    setzt Sektor und 50 %-Randzonen automatisch.
+  - Tragweite wählen (1–6 sm): setzt die Mindestlichtstärke nach COLREG.
+    "eigener Wert" erlaubt eine freie Mindestlichtstärke.
+  - Max/Min und Cut-off können je Typ an- oder abgeschaltet werden.
+  - "+ Neu" legt einen Typ an, "Kopieren" dupliziert den gewählten Typ.
+  Die Skizze unten zeigt den Sektor, daneben steht die Zusammenfassung.
+  WICHTIG: Die Cut-off-Schwelle steht aktuell auf einem Platzhalter
+  (12,5 %) und muss von Peters+Bey festgelegt werden.
+
+Reiter "Allgemeine Einstellungen":
+  Messordner, Ablageordner, Protokoll-Nr., Dateiname, Prüferliste,
+  Fußzeile und Optionen.
+
+Vor jedem Speichern wird die alte Fassung im Unterordner "Sicherungen"
+abgelegt. Die Werte stehen in lampentypen.yaml / einstellungen.yaml und
+können notfalls auch weiterhin mit dem Editor bearbeitet werden.
+
+
+INSTALLATION
+------------
+Variante A – eigenständige .exe (empfohlen für den Messplatz):
+  Einmalig auf einem Windows-PC mit Python 3.11 oder 3.12 (python.org)
+  build_exe.bat doppelklicken. Danach den Ordner dist\PB_Protokoll komplett
+  auf den Messplatz-PC kopieren und PB_Protokoll.exe starten.
+  Die beiden .yaml-Dateien liegen neben der .exe und bleiben editierbar.
+
+Variante B – direkt mit Python:
+  start.bat doppelklicken (richtet beim ersten Start alles ein).
+
+Benötigt: Windows 10/11. Python nur für Variante B bzw. zum Bauen.
+
+
+DATEIEN
+-------
+app.py             Programmfenster
+editor.py          Fenster "Lampentypen & Einstellungen"
+core.py            Einlesen, Auswertung, PDF-Erzeugung
+assets\            Logos, Schrift (DejaVu Sans, freie Lizenz)
