@@ -6,7 +6,7 @@ if not exist .venv-build (
 )
 .venv-build\Scripts\python -m pip install --upgrade pip
 .venv-build\Scripts\python -m pip install -r requirements.txt pyinstaller
-.venv-build\Scripts\pyinstaller --noconfirm --clean --windowed --name PB_Protokoll --add-data "assets;assets" app.py
+.venv-build\Scripts\pyinstaller --noconfirm --clean --windowed --name PB_Protokoll --icon assets/pb.ico --add-data "assets;assets" app.py
 if errorlevel 1 (echo Build fehlgeschlagen. & pause & exit /b 1)
 copy /Y lampentypen.yaml dist\PB_Protokoll\
 copy /Y einstellungen.yaml dist\PB_Protokoll\

@@ -5,6 +5,7 @@ Ablauf: 360°-Messung (.gmsax) wählen -> Lampentyp prüfen -> Serien-Nr./Prüfe
 import os
 import sys
 import glob
+import tempfile
 import datetime
 import subprocess
 import traceback
@@ -36,9 +37,14 @@ class App(tk.Tk):
     def __init__(self):
         super().__init__()
         self.title(f"Peters+Bey Prüfprotokoll v{core.VERSION}")
-        self.geometry("1180x720")
-        self.minsize(1000, 640)
+        self.geometry("1200x760")
+        self.minsize(1040, 680)
         self.configure(bg="white")
+        try:
+            if sys.platform.startswith("win"):
+                self.iconbitmap(os.path.join(core.asset_dir(), "pb.ico"))
+        except tk.TclError:
+            pass
         self.data = None
         self.path = None
         self._style()
@@ -89,11 +95,16 @@ class App(tk.Tk):
 
     # ---------------------------------------------------------- Layout
     def _build(self):
-        head = tk.Frame(self, bg=CI, height=46)
+        head = tk.Frame(self, bg=CI, height=56)
         head.pack(fill="x")
-        tk.Label(head, text="PB  PETERS+BEY", bg=CI, fg="white", font=("Segoe UI", 13, "bold")).pack(side="left", padx=16, pady=8)
-        tk.Label(head, text="Prüfprotokoll-Generator · LISUN LSG-1950", bg=CI, fg="#CFE2DE",
-                 font=("Segoe UI", 10)).pack(side="right", padx=16)
+        try:
+            self.logo_img = tk.PhotoImage(file=os.path.join(core.asset_dir(), "logo_header.png"))
+            tk.Label(head, image=self.logo_img, bg=CI, bd=0).pack(side="left", padx=16, pady=10)
+        except tk.TclError:
+            tk.Label(head, text="PB  PETERS+BEY", bg=CI, fg="white", font=("Segoe UI", 13, "bold")).pack(side="left", padx=16, pady=8)
+        right = tk.Frame(head, bg=CI); right.pack(side="right", padx=16)
+        tk.Label(right, text="Prüfprotokoll-Generator", bg=CI, fg="white", font=("Segoe UI", 12, "bold")).pack(anchor="e")
+        tk.Label(right, text=f"Lichtmessung LISUN LSG-1950 · v{core.VERSION}", bg=CI, fg="#CFE2DE", font=("Segoe UI", 9)).pack(anchor="e")
 
         body = ttk.Frame(self, padding=14)
         body.pack(fill="both", expand=True)
@@ -140,8 +151,11 @@ class App(tk.Tk):
         ttk.Label(L, text="Bezeichnung = Text im Protokoll, z. B. „T 800 - 24V - V8“.", style="Muted.TLabel").pack(anchor="w", pady=(2, 12))
 
         bt = ttk.Frame(L); bt.pack(fill="x", side="bottom")
-        self.go_btn = ttk.Button(bt, text="PDF-Protokoll erzeugen", style="Accent.TButton", command=self.create, state="disabled")
-        self.go_btn.pack(fill="x")
+        b1 = ttk.Frame(bt); b1.pack(fill="x")
+        self.prev_btn = ttk.Button(b1, text="Vorschau", command=self.preview, state="disabled")
+        self.prev_btn.pack(side="left")
+        self.go_btn = ttk.Button(b1, text="PDF-Protokoll erzeugen", style="Accent.TButton", command=self.create, state="disabled")
+        self.go_btn.pack(side="left", fill="x", expand=True, padx=(8, 0))
         b2 = ttk.Frame(bt); b2.pack(fill="x", pady=(8, 0))
         ttk.Button(b2, text="Lampentypen & Einstellungen …", command=self.open_editor).pack(side="left")
         ttk.Button(b2, text="Ablage öffnen", command=self.open_output).pack(side="right")
@@ -245,10 +259,11 @@ class App(tk.Tk):
         self.ax.clear(); self.ax.set_axis_on()
         core.plot_planes(self.ax, self.data, lt)
         self.ax.legend(loc="upper right", fontsize=7, frameon=False, ncol=2)
+        self._init_hover()
         self.fig.tight_layout(); self.canvas.draw_idle()
         if not lt:
             self.result.configure(text="Lampentyp wählen", bg="#E9EEED", fg="#5E6E6B")
-            self.go_btn.configure(state="disabled")
+            self.go_btn.configure(state="disabled"); self.prev_btn.configure(state="disabled")
             self.crit_var.set("")
             return
         rows, ok = core.evaluate(self.data, lt, self.settings)
@@ -273,9 +288,70 @@ class App(tk.Tk):
             co = lt["cutoff"]
             crit += f" · Cut-off: unter {float(co['schwelle_prozent']):.1f} % von I min innerhalb {co.get('max_grad_ausserhalb')}° außerhalb"
         self.crit_var.set("Kriterien: " + crit)
-        self.go_btn.configure(state="normal")
+        self.go_btn.configure(state="normal"); self.prev_btn.configure(state="normal")
+
+    # ---------------------------------------------------------- Maus-Anzeige
+    def _init_hover(self):
+        self.hv_line = self.ax.axvline(0, color="#1D2B29", lw=0.7, ls=":", visible=False, zorder=10)
+        self.hv_dots = [self.ax.plot([], [], "o", ms=4, color=core.PLANE_COLORS[k % len(core.PLANE_COLORS)], zorder=11)[0]
+                        for k in range(len(self.data["planes"]))]
+        self.hv_text = self.ax.annotate("", xy=(0, 0), xycoords="data", xytext=(12, -12), textcoords="offset points",
+                                        va="top", ha="left", fontsize=8, family="monospace", visible=False, zorder=30,
+                                        bbox=dict(boxstyle="round,pad=0.4", fc="white", ec="#5E6E6B", alpha=1.0))
+        if not getattr(self, "_hover_cid", None):
+            self._hover_cid = self.canvas.mpl_connect("motion_notify_event", self._on_hover)
+            self.canvas.mpl_connect("axes_leave_event", lambda e: self._hide_hover())
+
+    def _hide_hover(self):
+        if getattr(self, "hv_text", None) is None:
+            return
+        for a in [self.hv_line, self.hv_text] + self.hv_dots:
+            a.set_visible(False)
+        self.canvas.draw_idle()
+
+    def _on_hover(self, ev):
+        if not self.data or ev.inaxes is not self.ax or ev.xdata is None:
+            return self._hide_hover()
+        h = max(-180.0, min(179.5, round(ev.xdata * 2) / 2))
+        lines = [f"H = {h:+6.1f}°"]
+        ymax = 0
+        for k, p in enumerate(self.data["planes"]):
+            v = core._interp(p, h); ymax = max(ymax, v)
+            lab = "0°" if p["v"] == 0 else f"{p['v']:+.1f}°"
+            lines.append(f"V {lab:>6}: {v:8.2f} cd")
+            self.hv_dots[k].set_data([h], [v]); self.hv_dots[k].set_visible(True)
+        key = self._type_key(); lt = self.types.get(key) if key else None
+        if lt:
+            lo, hi = lt["sektor"]
+            lines.append("im Sollsektor" if ((hi - lo) >= 360 or lo <= h <= hi) else "außerhalb Sektor")
+        self.hv_line.set_xdata([h, h]); self.hv_line.set_visible(True)
+        self.hv_text.set_text("\n".join(lines))
+        y0, y1 = self.ax.get_ylim()
+        self.hv_text.xy = (h, y1 - (y1 - y0) * 0.02)
+        self.hv_text.set_position((-12, -12) if h > 60 else (12, -12))
+        self.hv_text.set_ha("right" if h > 60 else "left")
+        self.hv_text.set_visible(True)
+        self.canvas.draw_idle()
 
     # ---------------------------------------------------------- PDF
+    def _extra(self):
+        return dict(luminaire=self.lum_var.get().strip(), serial=self.serial_var.get().strip(),
+                    tester=self.tester_var.get().strip(), remark=self.remark_var.get().strip())
+
+    def preview(self):
+        key = self._type_key()
+        if not (self.data and key):
+            return
+        out = os.path.join(tempfile.gettempdir(), f"PB_Vorschau_{datetime.datetime.now():%H%M%S}.pdf")
+        try:
+            self.configure(cursor="watch"); self.update()
+            core.build_pdf(self.data, self.types[key], self.settings, out, "PREVIEW", self._extra(), draft=True)
+            open_path(out)
+        except Exception as e:
+            messagebox.showerror("Vorschau", f"Die Vorschau konnte nicht erzeugt werden:\n\n{e}")
+        finally:
+            self.configure(cursor="")
+
     def create(self):
         key = self._type_key()
         if not (self.data and key):
@@ -283,8 +359,7 @@ class App(tk.Tk):
         if not self.serial_var.get().strip():
             if not messagebox.askyesno("Serien-Nr. fehlt", "Es ist keine Serien-Nr. eingetragen. Trotzdem erzeugen?"):
                 return
-        extra = dict(luminaire=self.lum_var.get().strip(), serial=self.serial_var.get().strip(),
-                     tester=self.tester_var.get().strip(), remark=self.remark_var.get().strip())
+        extra = self._extra()
         try:
             self.configure(cursor="watch"); self.update()
             pdf, ok = core.create_report(self.path, key, extra, self.settings, self.types)

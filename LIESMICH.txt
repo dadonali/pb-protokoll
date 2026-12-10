@@ -1,4 +1,4 @@
-PETERS+BEY PRÜFPROTOKOLL-GENERATOR  v1.1
+PETERS+BEY PRÜFPROTOKOLL-GENERATOR  v1.2
 =========================================
 
 Erzeugt aus LISUN-LSG-1950-Messungen (.gmsax) ein englisches Prüfprotokoll
@@ -16,7 +16,11 @@ ABLAUF AN DER MESSANLAGE
 3. Lampentyp prüfen (wird anhand von Dateiname/Lampenname vorgeschlagen).
    Die Vorschau zeigt sofort BESTANDEN / NICHT BESTANDEN je Ebene.
 4. Bezeichnung, Serien-Nr., Prüfer, ggf. Bemerkung eintragen.
-5. "PDF-Protokoll erzeugen". Das PDF landet im Ablageordner, die Messdatei
+   Mit der Maus über das Diagramm fahren zeigt die genauen Werte aller
+   Ebenen am jeweiligen Winkel.
+5. Optional "Vorschau": öffnet das Protokoll als Entwurf (Wasserzeichen
+   PREVIEW), es wird keine Protokoll-Nr. vergeben und nichts abgelegt.
+6. "PDF-Protokoll erzeugen". Das PDF landet im Ablageordner, die Messdatei
    wird als Kopie unter "Messdaten" mit der Protokoll-Nr. abgelegt.
 
 Es werden alle Ebenen ausgewertet, die in der Messdatei stecken

@@ -28,7 +28,7 @@ from reportlab.lib.styles import ParagraphStyle
 from reportlab.graphics import renderPDF
 from svglib.svglib import svg2rlg
 
-VERSION = "1.1"
+VERSION = "1.2"
 
 
 # ------------------------------------------------------------------ Pfade
@@ -288,7 +288,7 @@ def fmt(x, n=2):
     return f"{x:,.{n}f}"
 
 
-def build_pdf(d, lt, settings, out, report_no, extra):
+def build_pdf(d, lt, settings, out, report_no, extra, draft=False):
     """extra: dict(luminaire, serial, tester, remark) – Eingaben aus dem Fenster."""
     lum = extra.get("luminaire") or d["luminaire"]
     st = lambda **k: ParagraphStyle("x", fontName=k.pop("f", "DV"), fontSize=k.pop("s", 8.5), leading=k.pop("l", 11),
@@ -299,6 +299,13 @@ def build_pdf(d, lt, settings, out, report_no, extra):
 
     def on_page(c, doc):
         w, h = A4; band = 22 * mm
+        if draft:
+            c.saveState()
+            c.setFillColor(colors.Color(0.71, 0.14, 0.09, alpha=0.10))
+            c.setFont("DVB", 64); c.translate(w / 2, h / 2); c.rotate(40)
+            c.drawCentredString(0, 10, "PREVIEW"); c.setFont("DVB", 20)
+            c.drawCentredString(0, -30, "draft – not a valid test report")
+            c.restoreState()
         c.setFillColor(BRAND); c.rect(0, h - band, w, band, stroke=0, fill=1)
         sc = 62 * mm / logo.width
         c.saveState(); c.translate(18 * mm - 12 * sc, h - band / 2 - logo.height * sc / 2); c.scale(sc, sc)

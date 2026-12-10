@@ -24,7 +24,7 @@ jobs:
         run: python -c "import core, editor, app; print('Import OK, Version', core.VERSION)"
 
       - name: EXE bauen
-        run: pyinstaller --noconfirm --clean --windowed --name PB_Protokoll --add-data "assets;assets" app.py
+        run: pyinstaller --noconfirm --clean --windowed --name PB_Protokoll --icon assets/pb.ico --add-data "assets;assets" app.py
 
       - name: Konfigdateien und Anleitung dazulegen
         shell: pwsh
