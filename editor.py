@@ -125,7 +125,7 @@ class ConfigEditor(tk.Toplevel):
         left = ttk.Frame(T)
         left.grid(row=0, column=0, sticky="ns", padx=(0, 14))
         ttk.Label(left, text="Lampentypen", style="H.TLabel").pack(anchor="w")
-        self.lst = tk.Listbox(left, width=30, height=20, activestyle="none", relief="solid", bd=1, highlightthickness=0,
+        self.lst = tk.Listbox(left, width=30, height=20, activestyle="none", selectmode="browse", relief="solid", bd=1, highlightthickness=0,
                               selectbackground="#CFE2DE", selectforeground="black", font=("Segoe UI", 10), exportselection=False)
         self.lst.pack(fill="y", expand=True, pady=(4, 6))
         self.lst.bind("<<ListboxSelect>>", lambda e: self.on_select())
@@ -219,6 +219,15 @@ class ConfigEditor(tk.Toplevel):
         for k in self.b:
             self.b[k].trace_add("write", lambda *a: self.changed())
 
+    def _rename_item(self, i, name):
+        if self.lst.get(i) == name:
+            return
+        sel = self.lst.curselection()
+        self.lst.delete(i); self.lst.insert(i, name)
+        self.lst.selection_clear(0, "end")
+        for j in sel:
+            self.lst.selection_set(j)
+
     def refresh_list(self, select=None):
         self.lst.delete(0, "end")
         self.keys = list(self.types)
@@ -307,8 +316,7 @@ class ConfigEditor(tk.Toplevel):
             if not quiet:
                 messagebox.showwarning("Eingabe prüfen", str(e), parent=self)
             return False
-        i = self.keys.index(self.cur)
-        self.lst.delete(i); self.lst.insert(i, self.types[self.cur]["name"]); self.lst.selection_set(i)
+        self._rename_item(self.keys.index(self.cur), self.types[self.cur]["name"])
         return True
 
     def changed(self):
@@ -317,10 +325,7 @@ class ConfigEditor(tk.Toplevel):
         self.dirty = True
         self.status.set("Ungespeicherte Änderungen")
         if self.cur in getattr(self, "keys", []):
-            i = self.keys.index(self.cur)
-            name = self.v["name"].get() or "(ohne Namen)"
-            if self.lst.get(i) != name:
-                self.lst.delete(i); self.lst.insert(i, name); self.lst.selection_set(i)
+            self._rename_item(self.keys.index(self.cur), self.v["name"].get() or "(ohne Namen)")
         self.draw()
 
     def apply_preset(self):

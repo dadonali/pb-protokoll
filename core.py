@@ -28,7 +28,7 @@ from reportlab.lib.styles import ParagraphStyle
 from reportlab.graphics import renderPDF
 from svglib.svglib import svg2rlg
 
-VERSION = "1.3"
+VERSION = "1.3.1"
 
 
 # ------------------------------------------------------------------ Pfade
