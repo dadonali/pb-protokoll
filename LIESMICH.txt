@@ -1,4 +1,4 @@
-PETERS+BEY PRÜFPROTOKOLL-GENERATOR  v1.2
+PETERS+BEY PRÜFPROTOKOLL-GENERATOR  v1.3
 =========================================
 
 Erzeugt aus LISUN-LSG-1950-Messungen (.gmsax) ein englisches Prüfprotokoll
@@ -36,6 +36,8 @@ Reiter "Lampentypen":
   - Tragweite wählen (1–6 sm): setzt die Mindestlichtstärke nach COLREG.
     "eigener Wert" erlaubt eine freie Mindestlichtstärke.
   - Max/Min und Cut-off können je Typ an- oder abgeschaltet werden.
+    Max/Min wird nur im offiziellen Bereich gerechnet (Sektor ohne die
+    5°-Randzonen, in denen die Lichtstärke abfallen darf).
   - "+ Neu" legt einen Typ an, "Kopieren" dupliziert den gewählten Typ.
   Die Skizze unten zeigt den Sektor, daneben steht die Zusammenfassung.
   WICHTIG: Die Cut-off-Schwelle steht aktuell auf einem Platzhalter

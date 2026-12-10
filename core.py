@@ -28,7 +28,7 @@ from reportlab.lib.styles import ParagraphStyle
 from reportlab.graphics import renderPDF
 from svglib.svglib import svg2rlg
 
-VERSION = "1.2"
+VERSION = "1.3"
 
 
 # ------------------------------------------------------------------ Pfade
@@ -154,7 +154,7 @@ def evaluate_plane(p, lt, settings):
     zone = sec & ~inner
     r = dict(v=p["v"], i_min_req=i_min_req)
     r["imin"] = float(I[inner].min()); r["h_imin"] = float(H[inner][I[inner].argmin()])
-    r["imax"] = float(I[sec].max()); r["h_imax"] = float(H[sec][I[sec].argmax()])
+    r["imax"] = float(I[inner].max()); r["h_imax"] = float(H[inner][I[inner].argmax()])
     r["ok_min"] = r["imin"] >= i_min_req
     if zone.any():
         r["edge"] = float(I[zone].min()); r["h_edge"] = float(H[zone][I[zone].argmin()])
@@ -162,7 +162,8 @@ def evaluate_plane(p, lt, settings):
     else:
         r["edge"] = None; r["ok_edge"] = True
     mm_lim = lt.get("max_min")
-    r["ratio"] = float(I[sec].max() / I[sec].min()) if I[sec].min() > 0 else float("inf")
+    # Max/Min nur im offiziellen Bereich: Sektor ohne die 5°-Randzonen, in denen die Lichtstärke abfallen darf
+    r["ratio"] = float(I[inner].max() / I[inner].min()) if I[inner].min() > 0 else float("inf")
     r["ok_ratio"] = True if mm_lim in (None, 0) else r["ratio"] <= float(mm_lim)
     co = lt.get("cutoff")
     r["cut"] = None; r["ok_cut"] = True
@@ -398,7 +399,8 @@ def build_pdf(d, lt, settings, out, report_no, extra, draft=False):
     if settings.get("vertikal_colreg_60_prozent", False):
         notes[0] += f" For planes beyond ±5° vertical: ≥ 60 % ({fmt(imin * 0.6)} cd), COLREG Annex I §10."
     notes.append(f"² Last 5° inside the sector limits: ≥ 50 % of the minimum intensity ({fmt(imin / 2)} cd), COLREG Annex I §9." if not full else "² Not applicable for all-round lights.")
-    notes.append(f"³ Ratio of maximum to minimum intensity within the sector, limit ≤ {fmt(float(lt['max_min']), 1)} (Peters+Bey requirement)." if has_ratio else "³ Informative only, no limit for this lamp type.")
+    rng_txt = "over 360°" if full else "within the sector, excluding the 5° edge zones"
+    notes.append(f"³ Ratio of maximum to minimum intensity {rng_txt}, limit ≤ {fmt(float(lt['max_min']), 1)} (Peters+Bey requirement)." if has_ratio else f"³ Ratio of maximum to minimum intensity {rng_txt}, informative only.")
     if has_cut:
         co = lt["cutoff"]; md = co.get("max_grad_ausserhalb", [3, 3]); md = md if isinstance(md, (list, tuple)) else [md, md]
         notes.append(f"⁴ Angle beyond the sector limit ({lo:+.1f}° / {hi:+.1f}°) at which the intensity falls to ≤ {fmt(float(co['schwelle_prozent']), 1)} % "

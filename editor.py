@@ -388,7 +388,7 @@ class ConfigEditor(tk.Toplevel):
         self.fig.tight_layout(); self.canvas.draw_idle()
         txt = f"Sektor {hi - lo:g}° breit ({lo:+g}° … {hi:+g}°)\nMindestens {imin:g} cd"
         if self.b["use_maxmin"].get():
-            txt += f"\nMax/Min höchstens {self.v['max_min'].get()}"
+            txt += f"\nMax/Min höchstens {self.v['max_min'].get()} (ohne Randzonen)"
         if self.b["use_cut"].get() and (hi - lo) < 360:
             try:
                 txt += (f"\nCut-off: unter {float(self.v['cut_pct'].get()) / 100 * imin:.2f} cd "
